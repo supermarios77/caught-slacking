@@ -22,5 +22,5 @@ def add_context(features):
     return np.hstack([features, short, long]).astype(np.float32)
 
 if __name__ == "__main__":
-    toy = np.array([0, 0, 10, 10, 10]).T
+    toy = np.array([[0, 0, 0, 10, 10, 10]]).T
     print(rolling_mean(toy, 1).ravel().round(2))
