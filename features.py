@@ -14,7 +14,7 @@ NAMES = ["diff_prev", "changed", "diff_med", "color", "bright", "satur", "edges"
 
 
 def download(url, path):
-    cmd = ["curl", "-sSL", "--fail", "--retry", "3", "-o", str(path), url]
+    cmd = ["curl", "-sSL", "--fail", "--retry", "3", "--max-time", "600", "-o", str(path), url]
     subprocess.run(cmd, check=True)
 
 
