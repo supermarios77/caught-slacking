@@ -1,1 +1,1 @@
-{"smooth": 10, "threshold": 0.25, "min_len": 2}
+{"smooth": 2, "threshold": 0.25, "min_len": 5}

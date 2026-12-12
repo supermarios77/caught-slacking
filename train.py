@@ -84,9 +84,9 @@ if __name__ == "__main__":
         return f1(actual, predicted)
 
     grid = product(
+        [2, 5, 10, 20, 30, 60],
+        [0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.35, 0.4],
         [0, 2, 5, 10],
-        [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5],
-        [0, 2, 5],
     )
     best_score, best = max((score(*setting), setting) for setting in grid)
     smooth, threshold, min_len = best

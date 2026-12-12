@@ -12,14 +12,29 @@ def rolling_mean(x, half):
     return windows.mean(axis=-1)
 
 
+def still_seconds(features):
+    """For each row, the length of the frozen stretch it belongs to."""
+    still = features[:, 1] < 0.005  # column 1 is "changed"
+    length = np.zeros(len(still), np.float32)
+    start = 0
+    for i in range(1, len(still) + 1):
+        if i == len(still) or still[i] != still[start]:
+            if still[start]:
+                length[start:i] = (i - start) / FPS
+            start = i
+    return length
+
+
 def add_context(features):
     """Put each row's own values next to its short and long averages."""
     if len(features) == 0:
-        return np.empty((0, 3 * features.shape[1]), np.float32)
+        return np.empty((0, 3 * features.shape[1] + 1), np.float32)
 
     short = rolling_mean(features, SHORT * FPS // 2)
     long = rolling_mean(features, LONG * FPS // 2)
-    return np.hstack([features, short, long]).astype(np.float32)
+    still = still_seconds(features)[:, None]
+    return np.hstack([features, short, long, still]).astype(np.float32)
+
 
 if __name__ == "__main__":
     toy = np.array([[0, 0, 0, 10, 10, 10]]).T
