@@ -24,6 +24,7 @@ PARAMS = {
     "verbosity": -1,
 }
 
+
 def labels_for(video, n_rows):
     """1 for each row whose middle falls inside a slack segment."""
     middles = (np.arange(n_rows) + 0.5) / FPS
@@ -31,6 +32,7 @@ def labels_for(video, n_rows):
     for start, end in video["segments"]:
         y[(middles >= start) & (middles < end)] = 1
     return y
+
 
 def to_segments(prob, duration, smooth, threshold, min_len):
     """Turn one video's row probabilities into [start, end] segments."""
@@ -48,6 +50,7 @@ def to_segments(prob, duration, smooth, threshold, min_len):
         if end > start and end - start >= min_len:
             segments.append([start, end])
     return segments
+
 
 if __name__ == "__main__":
     everyone = json.loads(DATA.read_text())
@@ -95,3 +98,11 @@ if __name__ == "__main__":
     (MODELS / "settings.json").write_text(json.dumps(settings))
     print("best settings:", settings)
     print(f"cross-validation F1: {best_score:.4f}")
+
+    for k in range(N_FOLDS):
+        chosen = [i for i, v in enumerate(videos) if folds[v["person"]] == k]
+        predicted = [
+            to_segments(per_video[i], videos[i]["duration"], smooth, threshold, min_len)
+            for i in chosen
+        ]
+        print(f"fold {k} F1: {f1([actual[i] for i in chosen], predicted):.4f}")
