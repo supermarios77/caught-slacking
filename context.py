@@ -28,14 +28,18 @@ def still_seconds(features):
 def add_context(features):
     """Each row: itself, its surroundings, and a summary of the whole video."""
     if len(features) == 0:
-        return np.empty((0, 4 * features.shape[1] + 2), np.float32)
+        return np.empty((0, 5 * features.shape[1] + 2), np.float32)
 
     short = rolling_mean(features, SHORT * FPS // 2)
     long = rolling_mean(features, LONG * FPS // 2)
     still = still_seconds(features)[:, None]
     whole = np.tile(features.mean(axis=0), (len(features), 1))
     length = np.full((len(features), 1), len(features) / FPS)
-    return np.hstack([features, short, long, still, whole, length]).astype(np.float32)
+    relative = short - whole
+    return np.hstack([features, short, long, still, whole, length, relative]).astype(
+        np.float32
+    )
+
 
 if __name__ == "__main__":
     toy = np.array([[0, 0, 0, 10, 10, 10]]).T

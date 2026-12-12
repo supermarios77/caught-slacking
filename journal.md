@@ -8,8 +8,9 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 | 2 | Wider settings search | 0.6010 | yes (tiny gain) |
 | 3 | Still-stretch length | 0.6060 | yes |
 | 4 | Whole-video averages and length | 0.6173 | yes |
+| 5 | Short window minus whole-video average | 0.6202 | yes (small gain) |
 
 ## Notes
-- Fold scores after #3: 0.732, 0.716, 0.441, 0.575, 0.523
+- Fold scores after #5: 0.732, 0.727, 0.462, 0.578, 0.547
 - Labels are inconsistent: some long pauses count as focused
 - Some videos are camera footage, not screens
