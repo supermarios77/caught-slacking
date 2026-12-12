@@ -9,7 +9,7 @@ from context import add_context, rolling_mean
 from extract import CACHE
 from features import FPS
 from folds import N_FOLDS, make_folds
-from metric import DATA, f1
+from metric import DATA, f1, overlap
 
 MODELS = Path("models")
 ROUNDS = 300
@@ -106,3 +106,21 @@ if __name__ == "__main__":
             for i in chosen
         ]
         print(f"fold {k} F1: {f1([actual[i] for i in chosen], predicted):.4f}")
+
+    def seconds(segments):
+        return sum(end - start for start, end in segments)
+
+    predicted = [
+        to_segments(p, v["duration"], smooth, threshold, min_len)
+        for p, v in zip(per_video, videos)
+    ]
+    found = [overlap(a, p) for a, p in zip(actual, predicted)]
+    false_alarm = [seconds(p) - f for p, f in zip(predicted, found)]
+    missed = [seconds(a) - f for a, f in zip(actual, found)]
+
+    for name, errors in [("false alarms", false_alarm), ("missed", missed)]:
+        print(f"\nworst {name}:")
+        for i in np.argsort(errors)[::-1][:5]:
+            print(f"  {errors[i]:5.0f}s  {videos[i]['id']}  true={actual[i]}")
+            print(f"         predicted={predicted[i]}")
+            print(f"         {videos[i]['video_url']}")
