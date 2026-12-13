@@ -5,6 +5,7 @@ from metric import DATA
 
 N_FOLDS = 5
 
+
 def slack_seconds(video):
     return sum(end - start for start, end in video["segments"])
 

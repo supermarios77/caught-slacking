@@ -1,8 +1,10 @@
 """Turn row probabilities into [start, end] segments."""
+
 import numpy as np
 
 from context import rolling_mean
 from features import FPS
+
 
 def to_segments(prob, duration, smooth, threshold, min_len):
     """Turn one video's row probabilities into [start, end] segments."""

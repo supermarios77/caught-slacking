@@ -5,14 +5,15 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from context import add_context, rolling_mean
+from context import add_context
 from extract import CACHE
 from features import FPS
 from folds import N_FOLDS, make_folds
-from metric import DATA, f1, overlap
+from metric import DATA, f1
 from segments import to_segments
 
 MODELS = Path("models")
+OOF = CACHE / "oof.npz"
 ROUNDS = 300
 PARAMS = {
     "objective": "binary",
@@ -61,6 +62,7 @@ if __name__ == "__main__":
     ends = np.cumsum([len(t) for t in tables])
     per_video = np.split(prob, ends[:-1])
     actual = [v["segments"] for v in videos]
+    np.savez(OOF, **{v["id"]: p for v, p in zip(videos, per_video)})
 
     def score(smooth, threshold, min_len):
         predicted = [
@@ -89,21 +91,3 @@ if __name__ == "__main__":
             for i in chosen
         ]
         print(f"fold {k} F1: {f1([actual[i] for i in chosen], predicted):.4f}")
-
-    def seconds(segments):
-        return sum(end - start for start, end in segments)
-
-    predicted = [
-        to_segments(p, v["duration"], smooth, threshold, min_len)
-        for p, v in zip(per_video, videos)
-    ]
-    found = [overlap(a, p) for a, p in zip(actual, predicted)]
-    false_alarm = [seconds(p) - f for p, f in zip(predicted, found)]
-    missed = [seconds(a) - f for a, f in zip(actual, found)]
-
-    for name, errors in [("false alarms", false_alarm), ("missed", missed)]:
-        print(f"\nworst {name}:")
-        for i in np.argsort(errors)[::-1][:5]:
-            print(f"  {errors[i]:5.0f}s  {videos[i]['id']}  true={actual[i]}")
-            print(f"         predicted={predicted[i]}")
-            print(f"         {videos[i]['video_url']}")
