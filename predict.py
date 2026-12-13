@@ -9,7 +9,7 @@ import numpy as np
 
 from context import add_context
 from features import FPS, download, frame_features, read_frames
-from train import to_segments
+from segments import to_segments
 
 MODELS = Path(__file__).resolve().parent / "models"
 WORKERS = 6
