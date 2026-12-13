@@ -16,3 +16,20 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 - Fold scores after #5: 0.732, 0.727, 0.462, 0.578, 0.547
 - Labels are inconsistent: some long pauses count as focused
 - Some videos are camera footage, not screens
+
+## Dec 13, Noisy Data vs. Me (Round 1)
+
+Ok so CLIP. I was SO sure about this one. I used it like two years ago on a Focused Driving vs. Drowsy or Distracted Driving model and it worked great, so I figured it walks in, sees VS Code vs Fortnite and we're done. easy.
+
+Nah. 0.7114 without it, 0.7230 with it, on the same 1,500 videos. Thats basically noise lol. Tried a 1D CNN too, 0.53 on its own. Mixed it with LightGBM and it still dragged it down, so LightGBM keeps the crown for now at 0.6202.
+
+So I went digging thru the worst videos to see whos lying, the model or the labels. Turns out, its not always the model.
+
+- One guy writing in a Google Doc the whole time: labelled 100% slacking. ok??
+- A schematic just sitting there for over an HOUR (you can watch the clock in the corner go 17:40 -> 18:46): labelled no slacking at all. Sure buddy.
+- 3D printer cam: the printer is working hard, the human apparently isnt. My model sees movement and goes "yep, busy".
+- One video is just someones face on a webcam, completly missed it.
+
+Fold 2 is the worst at 0.46 and theres no single villan, its a bit of everything spread across 85 people.
+
+So yeah the data is noisy, way noisier than I thought. Honestly? Thats the fun part. Anyone can get a good score on clean data, I love a challenge.
