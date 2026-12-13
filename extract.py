@@ -14,7 +14,7 @@ WORKERS = 6
 
 
 def extract(video):
-    """Save one video's features to cache/<id>.py"""
+    """Save one video's features to cache/<id>.npy"""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "video"
         download(video["video_url"], path)

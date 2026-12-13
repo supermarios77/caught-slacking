@@ -22,6 +22,6 @@ if __name__ == "__main__":
     nothing = [[] for _ in videos]
     everything = [[[0, v["duration"]]] for v in videos]
 
-    print(f"predict: {f1(actual, actual):.4f}")
+    print(f"perfect: {f1(actual, actual):.4f}")
     print(f"nothing: {f1(actual, nothing):.4f}")
     print(f"flag all: {f1(actual, everything):.4f}")
