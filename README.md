@@ -7,6 +7,8 @@
 * 5-fold cross-validation F1: `0.6202` (split by person)
 * fold scores: `0.732`, `0.727`, `0.462`, `0.578`, `0.547`
 * flagging every second scores `0.0825`
+* settings are picked on the same predictions they're scored on, so the F1 is a little optimistic
+* tried CLIP embeddings and a 1D CNN, neither helped enough to keep (see `journal.md`)
 
 ## repo files
 
@@ -23,6 +25,8 @@
 ├── metric.py       # competition F1
 ├── journal.md      # experiment log
 └── models/         # saved fold models and settings.json
+├── tests.py        # quick checks for metric, segments, folds and features
+├── experiments/    # things that were tried and not used
 ```
 
 ## how it works
@@ -51,6 +55,6 @@ python3 errors.py
 
 ## runtime stuff
 
-* runs on CPU, made for Python 3.13 with `numpy` and `lightgbm`
+* runs on CPU, made for Python 3.12 with `numpy` and `lightgbm`
 * needs `ffmpeg` and `curl` installed, and internet access to download the videos
 * on macOS, LightGBM also needs `libomp` (`brew install libomp`)
