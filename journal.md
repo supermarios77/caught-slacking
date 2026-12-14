@@ -12,6 +12,7 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 | 6 | CLIP embeddings, tested on 1,500 videos | 0.7230 vs 0.7114 | no (within noise) |
 | 7 | 1D CNN, alone and averaged with LightGBM | 0.5318 alone, 0.6124 averaged | no |
 | 8 | 4x4 screen grid, tested on 1,500 videos | 0.7172 vs 0.7115 | no (within noise) |
+| 9 | CLIP on 6,059 videos | 0.6279 vs 0.6202, range -0.005 to +0.026 | no (range includes zero) |
 
 ## Notes
 - Fold scores after #5: 0.732, 0.727, 0.462, 0.578, 0.547
