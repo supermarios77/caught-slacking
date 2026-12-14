@@ -3,8 +3,29 @@
 import torch
 from torch import nn
 
+import json
+from pathlib import Path
+
+import numpy as np
+
+from extract import CACHE
+from metric import DATA
+
 N_INPUTS = 8 + 512  # motion features + CLIP
 
+def load_videos():
+    """Each video with its (time, 520) table of motion + CLIP numbers."""
+    clip = {}
+    for shard in Path("embeddings").glob("shard*.npz"):
+        clip.update(np.load(shard))
+    videos = [v for v in json.loads(DATA.read_text()) if v["id"] in clip]
+
+    inputs = []
+    for v in videos:
+        a, b = np.load(CACHE / f"{v['id']}.npy"), clip[v["id"]]
+        n = min(len(a), len(b))
+        inputs.append(np.hstack([a[:n], b[:n]]).astype(np.float32))
+    return videos, inputs
 
 class Temporal(nn.Module):
     def __init__(self, hidden=64):
@@ -22,4 +43,6 @@ class Temporal(nn.Module):
 if __name__ == "__main__":
     out = Temporal()(torch.randn(2, N_INPUTS, 300))
     assert out.shape == (2, 300)
+    videos, inputs = load_videos()
+    print(len(videos), inputs[0].shape)
     print("ok")
