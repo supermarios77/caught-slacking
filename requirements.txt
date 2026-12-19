@@ -1,2 +1,2 @@
-numpy<2
-lightgbm
+lightgbm==4.7.0
+pillow
