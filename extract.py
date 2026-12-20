@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from features import NAMES, download, frame_features, read_frames
+from features import NAMES, download, frame_features, read_frames, shrink
 from metric import DATA
 
 CACHE = Path("cache")
@@ -21,7 +21,7 @@ def extract(video):
         frames = read_frames(path)
 
     if len(frames):
-        features = frame_features(frames)
+        features = frame_features(shrink(frames))
     else:
         features = np.empty((0, len(NAMES)), np.float32)
 

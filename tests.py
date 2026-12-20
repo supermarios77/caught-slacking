@@ -3,7 +3,7 @@
 import numpy as np
 
 from context import add_context
-from features import NAMES, frame_features
+from features import FPS, NAMES, frame_features
 from folds import make_folds
 from metric import f1, overlap
 from segments import to_segments
@@ -19,10 +19,10 @@ def test_metric():
 
 
 def test_segments():
-    prob = np.array([0, 1, 1, 1, 1, 0], float)  # 2 rows per second
-    assert to_segments(prob, 3, 0, 0.5, 0) == [[0.5, 2.5]]
-    assert to_segments(prob, 2, 0, 0.5, 0) == [[0.5, 2.0]]  # cut at duration
-    assert to_segments(prob, 3, 0, 0.5, 3) == []  # too short
+    prob = np.array([0, 1, 1, 1, 1, 0], float)  # one row per 1 / FPS seconds
+    assert to_segments(prob, 10, 0, 0.5, 0) == [[1 / FPS, 5 / FPS]]
+    assert to_segments(prob, 2, 0, 0.5, 0) == [[1 / FPS, 2.0]]  # cut at duration
+    assert to_segments(prob, 10, 0, 0.5, 5 / FPS) == []  # too short
     assert to_segments(np.empty(0), 3, 0, 0.5, 0) == []
 
 

@@ -3,13 +3,15 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from PIL import Image
 
 import numpy as np
 
 from metric import DATA
 
-FPS = 2
+FPS = 1
 WIDTH, HEIGHT = 160, 90
+BIG_WIDTH, BIG_HEIGHT = 448, 552  # the size the box gives us
 NAMES = ["diff_prev", "changed", "diff_med", "color", "bright", "satur", "edges", "pos"]
 
 
@@ -30,7 +32,7 @@ def download(url, path):
 
 
 def read_frames(path):
-    """Decode a video into an array of shape (frames, HEIGHT, WIDTH, 3)."""
+    """Decode a video into an array of shape (frames, BIG_HEIGHT, BIG_WIDTH, 3)."""
     cmd = [
         "ffmpeg",
         "-v",
@@ -38,7 +40,7 @@ def read_frames(path):
         "-i",
         str(path),
         "-vf",
-        f"fps={FPS}, scale={WIDTH}:{HEIGHT}",
+        f"fps={FPS}, scale={BIG_WIDTH}:{BIG_HEIGHT}",
         "-f",
         "rawvideo",
         "-pix_fmt",
@@ -46,7 +48,19 @@ def read_frames(path):
         "pipe:1",
     ]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
-    return np.frombuffer(raw, np.uint8).reshape(-1, HEIGHT, WIDTH, 3)
+    return np.frombuffer(raw, np.uint8).reshape(-1, BIG_HEIGHT, BIG_WIDTH, 3)
+
+
+def shrink(frames):
+    """Big frames down to the small size the features are measured on."""
+    if len(frames) == 0:
+        return np.empty((0, HEIGHT, WIDTH, 3), np.uint8)
+    return np.stack(
+        [
+            np.asarray(Image.fromarray(f).resize((WIDTH, HEIGHT), Image.BOX))
+            for f in frames
+        ]
+    )
 
 
 def color_histogram(frame):
@@ -86,7 +100,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "video"
         download(video["video_url"], path)
-        features = frame_features(read_frames(path))
+        features = frame_features(shrink(read_frames(path)))
 
     print("true segments:", video["segments"])
     print("shape:", features.shape)
