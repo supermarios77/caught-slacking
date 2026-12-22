@@ -7,4 +7,7 @@ __pycache__/
 .venv/
 .DS_Store
 embeddings/
-predictions.json
+predictions.jsontrain/
+train/
+test/
+predictions.csv
