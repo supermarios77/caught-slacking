@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from clip_features import clip_table
 from context import add_context
 from features import NAMES, frame_features
 from folds import make_folds
@@ -44,6 +45,16 @@ def test_features():
     changed = features[:, NAMES.index("changed")]
     assert changed.tolist() == [0, 0, 1, 0]
     assert add_context(features).shape == (4, 5 * len(NAMES) + 2)
+
+
+def test_clip_table():
+    assets = (
+        np.zeros((26, 512), np.float32),
+        np.zeros(512, np.float32),
+        np.zeros((512, 32), np.float32),
+    )
+    assert clip_table(np.zeros((3, 512), np.float16), 6, assets).shape == (6, 142)
+    assert np.isnan(clip_table(np.empty((0, 512), np.float16), 4, assets)).all()
 
 
 if __name__ == "__main__":

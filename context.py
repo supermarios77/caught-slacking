@@ -3,6 +3,7 @@ import numpy as np
 from features import FPS
 
 SHORT, LONG = 5, 30  # window sizes in seconds
+STILL_COL = 24  # add_context column holding the frozen stretch length
 
 
 def rolling_mean(x, half):

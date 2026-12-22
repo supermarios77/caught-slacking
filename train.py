@@ -5,7 +5,8 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from context import add_context
+from clip_features import clip_table, load_assets
+from context import STILL_COL, add_context
 from extract import CACHE
 from features import FPS
 from folds import N_FOLDS, make_folds
@@ -13,6 +14,7 @@ from metric import DATA, f1
 from segments import to_segments
 
 MODELS = Path("models")
+EMBEDDINGS = Path("train/embeddings.npz")
 OOF = CACHE / "oof.npz"
 ROUNDS = 300
 PARAMS = {
@@ -49,7 +51,15 @@ if __name__ == "__main__":
     )
     print(f"{len(videos)} videos, {len(X)} rows, {y.mean():.1%} slack")
 
-    # each row is predicted by a model that never saw that person
+    # Moving-screen rows get a second model that also sees the CLIP columns.
+    embeddings, assets = np.load(EMBEDDINGS), load_assets(MODELS)
+    clip = np.vstack(
+        [clip_table(embeddings[v["id"]], len(t), assets) for v, t in zip(videos, tables)]
+    )
+    X_clip = np.hstack([X, clip])
+    moving = X[:, STILL_COL] == 0
+
+    # each row is predicted by models that never saw that person
     prob = np.zeros(len(X))
     MODELS.mkdir(exist_ok=True)
     for k in range(N_FOLDS):
@@ -57,6 +67,11 @@ if __name__ == "__main__":
         model = lgb.train(PARAMS, lgb.Dataset(X[train], y[train]), ROUNDS)
         prob[test] = model.predict(X[test])
         model.save_model(str(MODELS / f"fold{k}.txt"))
+
+        train, test = train & moving, test & moving
+        model = lgb.train(PARAMS, lgb.Dataset(X_clip[train], y[train]), ROUNDS)
+        prob[test] = model.predict(X_clip[test])
+        model.save_model(str(MODELS / f"moving{k}.txt"))
         print(f"fold {k} trained")
 
     ends = np.cumsum([len(t) for t in tables])
