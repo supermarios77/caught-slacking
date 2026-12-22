@@ -13,11 +13,31 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 | 7 | 1D CNN, alone and averaged with LightGBM | 0.5318 alone, 0.6124 averaged | no |
 | 8 | 4x4 screen grid, tested on 1,500 videos | 0.7172 vs 0.7115 | no (within noise) |
 | 9 | CLIP on 6,059 videos | 0.6279 vs 0.6202, range -0.005 to +0.026 | no (range includes zero) |
+| 10 | Second-stage LightGBM on out-of-fold probabilities | 0.6211 | no |
+| 11 | Shift segments by ±3 s | best shift is 0 | no |
+| 12 | Probability calibration | 0.6024 | no |
+| 13 | Soft boundary labels | 0.6162 | no |
+| 14 | Drop or down-weight the worst videos | 0.6186 / 0.6104 / 0.6199 | no |
+| 15 | Soft negatives (0.6 × out-of-fold probability) | 0.6243, range 0.000 to +0.009 | parked |
+| 16 | LightGBM rounds 100–700, 3-seed bagging | 0.6201 at 100–200; 0.6156 at 500; 0.6130 at 700; 0.6183 bagged | no, 300 stays |
+| 17 | CLIP similarity features (typical screen, return to earlier, opening screen) | 0.6182 | no |
+| 18 | Zero-shot CLIP text-prompt scores | 0.6235, range -0.007 to +0.015 | no |
+| 19 | Moving-screen model with CLIP PCA32 + text scores | 0.6260, range -0.0009 to +0.013 | yes, shipped |
+| 20 | Separate thresholds for frozen vs moving rows | best setting is the current one | no |
+| 21 | Hysteresis decoding | best setting reduces to the current rule | no |
 
 ## Notes
-- Fold scores after #5: 0.732, 0.727, 0.462, 0.578, 0.547
+- Fold scores after #19: 0.7405, 0.7274, 0.4580, 0.5935, 0.5587
 - Labels are inconsistent: some long pauses count as focused
 - Some videos are camera footage, not screens
+- 48% of unfocsed seconds are in segments over 30 s, so long segments dominate
+- Only 29% unfocused seconds are on mobing rows, but 63% of the ones i miss are
+- An oracle that knew which videos contain any slack scores only 0.6748, so label noise looks like the ceiling
+
+## Ships & Live Scores
+- Dec 19, ship #1: live 0.6769, CV 0.6202
+- Dec 22, ship #2: live 0.6735, CV 0.6260
+- The live board is 36 people and the paired-gain spread there is about 0.0135 give or take, so the drop is noise.
 
 ## Dec 13, Noisy Data vs. Me (Round 1)
 
@@ -35,3 +55,38 @@ So I went digging thru the worst videos to see whos lying, the model or the labe
 Fold 2 is the worst at 0.46 and theres no single villan, its a bit of everything spread across 85 people.
 
 So yeah the data is noisy, way noisier than I thought. Honestly? Thats the fun part. Anyone can get a good score on clean data, I love a challenge.
+
+## Dec 22, Noisy Data vs. Me (Round 2)
+
+CLIP again (because i can't let it go). Turns out it DOES work, you just have to keep it away from the frozen screens and make it answer questions in english instead of looking at pixels. "Is this a screenshot of a code editor" "is this youtube". 26 of those. Zero shot. The most embarassing way to gain 0.006 but here we are.
+
+0.6202 to 0.6260. The range is -0.0009 to +0.013 so it could still be nothing, but the median is +0.006 and Im choosing to belive in it. Shipped.
+
+Live score: 0.6735. Down from 0.6769.
+
+Down. After the improvment. Cool.
+
+So I simulated 36 random people (about the size of the live board) and the gap swings +-0.0135 just from who gets picked. A drop that size happens about 1 in 8 times even when the model is better. The leaderboard isnt telling me anything its just a mood lol.
+
+What didnt work (all scratch, code not kept, numbers are all I have):
+
+- second stage model on the first ones predictions, 0.6211
+- shifting segments by a few seconds, best shift is 0. the model was already lined up, rude
+- calibrating probabilities, 0.6024. worse. ok
+- soft boundary labels, 0.6162
+- throwing out the worst videos, 0.6186 and 0.6104
+- more rounds, 500 gives 0.6156 and 700 gives 0.6130. 300 was fine the whole time
+- averaging 3 seeds, 0.6183. averaging made it WORSE. I dont even know how
+- CLIP "does this look like the usual screen" features, 0.6182
+- seperate thresholds for frozen vs moving, best answer was the one I already had
+- fancy hysteresis decoding, best answer was the rule I already had
+
+Notice the theme. Everything clever I add lands right back on the number I started with. I think the model is fine and the labels are the ceiling.
+
+Stuff I learnt:
+
+- 48% of slacking seconds are inside segments longer than 30s. long boring pauses are basically the whole game
+- only 29% of slacking seconds are on moving screens but 63% of the ones I miss are. so the hard part is exactly where I cant see. great
+- soft negatives got 0.6243 with a range of 0.000 to +0.009. parked, it leaks a little
+
+My computer hasn't been thrown across the floor. Yet.
