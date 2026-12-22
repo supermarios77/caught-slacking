@@ -4,8 +4,8 @@
 
 ## results
 
-* 5-fold cross-validation F1: `0.6202` (split by person)
-* fold scores: `0.732`, `0.727`, `0.462`, `0.578`, `0.547`
+* 5-fold cross-validation F1: `0.6260` (split by person)
+* fold scores: `0.740`, `0.727`, `0.458`, `0.593`, `0.558`
 * flagging every second scores `0.0825`
 * settings are picked on the same predictions they're scored on, so the F1 is a little optimistic
 * tried CLIP embeddings and a 1D CNN, neither helped enough to keep (see `journal.md`)
@@ -14,19 +14,22 @@
 
 ```text
 .
-├── predict.py      # video list in, predicted segments out
-├── train.py        # 5-fold training and settings search, saves models
-├── errors.py       # lists the worst false alarms and misses
-├── extract.py      # caches features for every training video
-├── features.py     # downloads, decodes and measures frames
-├── context.py      # adds neighbouring and whole-video information
-├── segments.py     # turns probabilities into [start, end] segments
-├── folds.py        # person-grouped folds
-├── metric.py       # competition F1
-├── journal.md      # experiment log
-└── models/         # saved fold models and settings.json
-├── tests.py        # quick checks for metric, segments, folds and features
-├── experiments/    # things that were tried and not used
+├── predict.py        # video list in, predicted segments out (must stay at the top)
+├── train.py          # 5-fold training and settings search, saves models
+├── tests.py          # quick checks for metric, segments, folds, features and CLIP columns
+├── slacking/         # the library
+│   ├── features.py       # decodes and measures frames
+│   ├── context.py        # neighbouring and whole-video information
+│   ├── clip_features.py  # CLIP PCA and text-prompt columns
+│   ├── segments.py       # probabilities to [start, end] segments
+│   ├── folds.py          # person-grouped folds
+│   └── metric.py         # competition F1
+├── tools/            # one-off scripts
+│   ├── extract.py        # caches features for every training video
+│   ├── clip_assets.py    # builds the small CLIP files in models/
+│   └── errors.py         # lists the worst false alarms and misses
+├── experiments/      # archive of ideas that didn't make it
+└── models/           # fold*.txt, moving*.txt, settings.json, CLIP files
 ```
 
 ## how it works
@@ -48,9 +51,11 @@ python3 predict.py videos.json predictions.json
 training (needs `data/train.json`):
 
 ```bash
-python3 extract.py
+python3 -m tools.extract
 python3 train.py
-python3 errors.py
+python3 -m tools.errors
+python3 -m tools.clip_assets
+python3 -m slacking.metric
 ```
 
 ## runtime stuff
