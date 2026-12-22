@@ -1,7 +1,7 @@
 import json
 from collections import defaultdict
 
-from metric import DATA
+from slacking.metric import DATA
 
 N_FOLDS = 5
 

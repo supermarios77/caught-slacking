@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from context import rolling_mean
-from features import FPS
+from slacking.context import rolling_mean
+from slacking.features import FPS
 
 
 def to_segments(prob, duration, smooth, threshold, min_len):

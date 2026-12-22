@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
-from context import rolling_mean
-from features import FPS
+from slacking.context import rolling_mean
+from slacking.features import FPS
 
 PROMPT_SCALE = 10  # CLIP's own logit scale
 

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from features import NAMES, download, frame_features, read_frames
-from metric import DATA
+from slacking.features import NAMES, download, frame_features, read_frames
+from slacking.metric import DATA
 
 CACHE = Path("../cache_2fps")
 WORKERS = 6

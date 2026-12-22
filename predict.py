@@ -7,10 +7,10 @@ import lightgbm as lgb
 import numpy as np
 from PIL import Image
 
-from clip_features import clip_table, load_assets
-from context import STILL_COL, add_context
-from features import FPS, HEIGHT, WIDTH, frame_features
-from segments import to_segments
+from slacking.clip_features import clip_table, load_assets
+from slacking.context import STILL_COL, add_context
+from slacking.features import FPS, HEIGHT, WIDTH, frame_features
+from slacking.segments import to_segments
 
 HERE = Path(__file__).resolve().parent
 MODELS = HERE / "models"

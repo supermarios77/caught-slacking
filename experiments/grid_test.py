@@ -6,12 +6,12 @@ from itertools import product
 import lightgbm as lgb
 import numpy as np
 
-from context import add_context
+from slacking.context import add_context
 from experiments.grid import OUT
-from extract import CACHE
-from folds import N_FOLDS, make_folds
-from metric import DATA, f1
-from segments import to_segments
+from tools.extract import CACHE
+from slacking.folds import N_FOLDS, make_folds
+from slacking.metric import DATA, f1
+from slacking.segments import to_segments
 from train import PARAMS, ROUNDS, labels_for
 
 

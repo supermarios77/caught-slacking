@@ -7,11 +7,11 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from context import add_context
-from extract import CACHE
-from folds import N_FOLDS, make_folds
-from metric import DATA, overlap
-from segments import to_segments
+from slacking.context import add_context
+from tools.extract import CACHE
+from slacking.folds import N_FOLDS, make_folds
+from slacking.metric import DATA, overlap
+from slacking.segments import to_segments
 from train import OOF, PARAMS, ROUNDS, labels_for
 
 everyone = json.loads(DATA.read_text())

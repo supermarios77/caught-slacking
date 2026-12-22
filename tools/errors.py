@@ -4,8 +4,8 @@ import json
 
 import numpy as np
 
-from metric import DATA, overlap
-from segments import to_segments
+from slacking.metric import DATA, overlap
+from slacking.segments import to_segments
 from train import MODELS, OOF
 
 TOP = 5

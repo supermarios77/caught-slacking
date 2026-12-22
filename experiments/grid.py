@@ -9,10 +9,10 @@ from pathlib import Path
 
 import numpy as np
 
-from context import rolling_mean
-from extract import CACHE, WORKERS
-from features import FPS, download
-from metric import DATA
+from slacking.context import rolling_mean
+from tools.extract import CACHE, WORKERS
+from slacking.features import FPS, download
+from slacking.metric import DATA
 
 WIDTH, HEIGHT = 320, 180
 GRID = 4

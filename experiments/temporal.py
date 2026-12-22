@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from extract import CACHE
-from metric import DATA
+from tools.extract import CACHE
+from slacking.metric import DATA
 
 N_INPUTS = 8 + 512  # motion features + CLIP
 

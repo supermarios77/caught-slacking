@@ -10,8 +10,8 @@ import numpy as np
 import open_clip
 import torch
 
-from features import FPS, download
-from metric import DATA
+from slacking.features import FPS, download
+from slacking.metric import DATA
 
 SIZE = 224
 BATCH = 256

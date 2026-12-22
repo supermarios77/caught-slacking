@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from metric import DATA
+from slacking.metric import DATA
 
 MODELS = Path("models")
 EMBEDDINGS = Path("train/embeddings.npz")

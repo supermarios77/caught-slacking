@@ -5,13 +5,13 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from clip_features import clip_table, load_assets
-from context import STILL_COL, add_context
-from extract import CACHE
-from features import FPS
-from folds import N_FOLDS, make_folds
-from metric import DATA, f1
-from segments import to_segments
+from slacking.clip_features import clip_table, load_assets
+from slacking.context import STILL_COL, add_context
+from tools.extract import CACHE
+from slacking.features import FPS
+from slacking.folds import N_FOLDS, make_folds
+from slacking.metric import DATA, f1
+from slacking.segments import to_segments
 
 MODELS = Path("models")
 EMBEDDINGS = Path("train/embeddings.npz")

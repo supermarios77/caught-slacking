@@ -2,12 +2,12 @@
 
 import numpy as np
 
-from clip_features import clip_table
-from context import add_context
-from features import NAMES, frame_features
-from folds import make_folds
-from metric import f1, overlap
-from segments import to_segments
+from slacking.clip_features import clip_table
+from slacking.context import add_context
+from slacking.features import NAMES, frame_features
+from slacking.folds import make_folds
+from slacking.metric import f1, overlap
+from slacking.segments import to_segments
 
 
 def test_metric():
