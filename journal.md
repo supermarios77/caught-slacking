@@ -32,7 +32,7 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 - Some videos are camera footage, not screens
 - 48% of unfocsed seconds are in segments over 30 s, so long segments dominate
 - Only 29% unfocused seconds are on mobing rows, but 63% of the ones i miss are
-- An oracle that knew which videos contain any slack scores only 0.6748, so label noise looks like the ceiling
+- An oracle that knew which videos contain any slack scores only 0.6748. I read that as the ceiling, but it shows nthing about timing, so it isn't one
 
 ## Ships & Live Scores
 - Dec 19, ship #1: live 0.6769, CV 0.6202
@@ -82,6 +82,8 @@ What didnt work (all scratch, code not kept, numbers are all I have):
 - fancy hysteresis decoding, best answer was the rule I already had
 
 Notice the theme. Everything clever I add lands right back on the number I started with. I think the model is fine and the labels are the ceiling.
+
+Correction: the labels are noisy, but i havrn't shown they're the ceiling. My model was trained on different frames from the ones the box gives it, and I never measured that.
 
 Stuff I learnt:
 
