@@ -4,6 +4,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from PIL import Image
 import numpy as np
 
 from slacking.metric import DATA
@@ -47,6 +48,37 @@ def read_frames(path):
     ]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, HEIGHT, WIDTH, 3)
+
+def make_box_frames(path, frame_dir):
+    """Write a video as the box's test frames: 1 a second, 448 px wide."""
+    cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-i",
+        str(path),
+        "-vf",
+        "fps=1,scale=448:-2",
+        "-start_number",
+        "0",
+        "-q:v",
+        "3",
+        str(Path(frame_dir) / "%06d.jpg"),
+    ]
+    subprocess.run(cmd, check=True)
+
+def box_features(frame_dir):
+    """One row of features per box-style JPEG, the same for training and predicting."""
+    files = sorted(Path(frame_dir).glob("*.jpg"))
+    if not files:
+        return np.empty((0, len(NAMES)), np.float32)
+    frames = np.stack(
+        [
+            np.asarray(Image.open(f).convert("RGB").resize((WIDTH, HEIGHT), Image.BOX))
+            for f in files
+        ]
+    )
+    return frame_features(frames)
 
 
 def color_histogram(frame):

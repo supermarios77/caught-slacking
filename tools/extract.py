@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
-from slacking.features import NAMES, download, frame_features, read_frames
+from slacking.features import box_features, download, make_box_frames
 from slacking.metric import DATA
 
-CACHE = Path("../cache_2fps")
+CACHE = Path("cache")
 WORKERS = 6
 
 
@@ -17,13 +17,11 @@ def extract(video):
     """Save one video's features to cache/<id>.npy"""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "video"
+        frames = Path(tmp) / "frames"
+        frames.mkdir()
         download(video["video_url"], path)
-        frames = read_frames(path)
-
-    if len(frames):
-        features = frame_features(frames)
-    else:
-        features = np.empty((0, len(NAMES)), np.float32)
+        make_box_frames(path, frames)
+        features = box_features(frames)
 
     partial = CACHE / f"{video['id']}.part.npy"
     np.save(partial, features)

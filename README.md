@@ -1,11 +1,11 @@
 # caught slacking
 
-5-fold LightGBM ensemble that finds the unfocused seconds in coding timelapses. each video is sampled at 2 fps, every frame becomes a few numbers about movement and colour, and the model flags the stretches that look like slacking.
+5-fold LightGBM ensemble that finds the unfocused seconds in coding timelapses. each video is sampled at 1 fps, every frame becomes a few numbers about movement and colour, and the model flags the stretches that look like slacking.
 
 ## results
 
-* 5-fold cross-validation F1: `0.6260` (split by person)
-* fold scores: `0.740`, `0.727`, `0.458`, `0.593`, `0.558`
+* 5-fold cross-validation F1: `0.6212` (split by person)
+* fold scores: `0.747`, `0.728`, `0.436`, `0.591`, `0.544`
 * flagging every second scores `0.0825`
 * settings are picked on the same predictions they're scored on, so the F1 is a little optimistic
 * CLIP helped a little when used only on moving-screen rows with text-prompt scores; a 1D CNN didn't help (see `journal.md`)
@@ -34,7 +34,7 @@
 
 ## how it works
 
-* `features.py` uses `ffmpeg` to read frames at 2 fps and computes 8 numbers per frame, such as how much the screen changed
+* `features.py` writes 1 fps, 448 px JPEGs like the test set's and computes 8 numbers per frame
 * `context.py` adds short and long window averages, frozen-screen length, whole-video averages and the difference from them
 * `train.py` trains 5 models, each predicting people it never saw, then picks the smoothing, threshold and minimum length with the best F1
 * `predict.py` averages the 5 models, resources moving-screen rows with the CLIP models and writes `predictions.csv`

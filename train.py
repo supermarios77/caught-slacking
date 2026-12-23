@@ -43,7 +43,11 @@ if __name__ == "__main__":
     folds = make_folds(everyone)
     videos = [v for v in everyone if (CACHE / f"{v['id']}.npy").exists()]
 
-    tables = [add_context(np.load(CACHE / f"{v['id']}.npy")) for v in videos]
+    tables = [
+        # one cached row a second, repeated to FPS rows just as predict.py does
+        add_context(np.repeat(np.load(CACHE / f"{v['id']}.npy"), FPS, axis=0))
+        for v in videos
+    ]
     X = np.vstack(tables)
     y = np.concatenate([labels_for(v, len(t)) for v, t in zip(videos, tables)])
     row_fold = np.concatenate(
@@ -54,7 +58,10 @@ if __name__ == "__main__":
     # Moving-screen rows get a second model that also sees the CLIP columns.
     embeddings, assets = np.load(EMBEDDINGS), load_assets(MODELS)
     clip = np.vstack(
-        [clip_table(embeddings[v["id"]], len(t), assets) for v, t in zip(videos, tables)]
+        [
+            clip_table(embeddings[v["id"]], len(t), assets)
+            for v, t in zip(videos, tables)
+        ]
     )
     X_clip = np.hstack([X, clip])
     moving = X[:, STILL_COL] == 0

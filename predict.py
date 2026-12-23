@@ -5,11 +5,10 @@ from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
-from PIL import Image
 
 from slacking.clip_features import clip_table, load_assets
 from slacking.context import STILL_COL, add_context
-from slacking.features import FPS, HEIGHT, WIDTH, frame_features
+from slacking.features import FPS, box_features
 from slacking.segments import to_segments
 
 HERE = Path(__file__).resolve().parent
@@ -20,21 +19,11 @@ WORKERS = 8
 def video_features(frame_dir):
     """Features for one video from its 1-per-second JPEGs, or None if unreadable."""
     try:
-        files = sorted(Path(frame_dir).glob("*.jpg"))
-        frames = np.stack(
-            [
-                np.asarray(
-                    Image.open(f).convert("RGB").resize((WIDTH, HEIGHT), Image.BOX)
-                )
-                for f in files
-            ]
-        )
-        # The models were trained at FPS rows a second; the test frames come at 1.
-        return np.repeat(frame_features(frames), FPS, axis=0)
+        # The models see FPS rows a second; the frames come at 1.
+        return np.repeat(box_features(frame_dir), FPS, axis=0)
     except Exception as error:
         print(f"failed {frame_dir}: {error}")
         return None
-
 
 def load_models(pattern):
     return [lgb.Booster(model_file=str(p)) for p in sorted(MODELS.glob(pattern))]

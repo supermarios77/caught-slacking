@@ -25,6 +25,8 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 | 19 | Moving-screen model with CLIP PCA32 + text scores | 0.6260, range -0.0009 to +0.013 | yes, shipped |
 | 20 | Separate thresholds for frozen vs moving rows | best setting is the current one | no |
 | 21 | Hysteresis decoding | best setting reduces to the current rule | no |
+| 22 | Longer windows (±60 and ±120 s) | 0.6247 vs 0.6260, range -0.007 to +0.004 | no |
+| 23 | Trained on box-style 1 fps frames | 0.6212 vs 0.6206 on the same frames | yes, matches what gets scored |
 
 ## Notes
 - Fold scores after #19: 0.7405, 0.7274, 0.4580, 0.5935, 0.5587
@@ -33,6 +35,8 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 - 48% of unfocsed seconds are in segments over 30 s, so long segments dominate
 - Only 29% unfocused seconds are on mobing rows, but 63% of the ones i miss are
 - An oracle that knew which videos contain any slack scores only 0.6748. I read that as the ceiling, but it shows nthing about timing, so it isn't one
+- Picking settings on the other folds gives 0.6245 vs 0.6260, so tuning barely inflates my score
+- Watched the 10 worst videos: several false alarms are quiet real work (tiny typing looks frozen), and most big misses need to know what's on screen
 
 ## Ships & Live Scores
 - Dec 19, ship #1: live 0.6769, CV 0.6202
