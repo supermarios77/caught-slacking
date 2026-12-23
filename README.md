@@ -8,7 +8,7 @@
 * fold scores: `0.740`, `0.727`, `0.458`, `0.593`, `0.558`
 * flagging every second scores `0.0825`
 * settings are picked on the same predictions they're scored on, so the F1 is a little optimistic
-* tried CLIP embeddings and a 1D CNN, neither helped enough to keep (see `journal.md`)
+* CLIP helped a little when used only on moving-screen rows with text-prompt scores; a 1D CNN didn't help (see `journal.md`)
 
 ## repo files
 
@@ -37,29 +37,30 @@
 * `features.py` uses `ffmpeg` to read frames at 2 fps and computes 8 numbers per frame, such as how much the screen changed
 * `context.py` adds short and long window averages, frozen-screen length, whole-video averages and the difference from them
 * `train.py` trains 5 models, each predicting people it never saw, then picks the smoothing, threshold and minimum length with the best F1
-* `predict.py` averages the 5 models and writes segments for each video
+* `predict.py` averages the 5 models, resources moving-screen rows with the CLIP models and writes `predictions.csv`
 
 ## running it
 
 ```bash
 pip install -r requirements.txt
-python3 predict.py videos.json predictions.json
+python3 predict.py
 ```
 
-`videos.json` is a list of objects with `id`, `video_url` and `duration`.
+`predict.py` reads `test/videos.csv`, `test/embeddings.npz` and `test/frames`, and writes `predictions.csv`.
 
-training (needs `data/train.json`):
+training (needs `data/train.json` and `data/embeddings.npz`):
 
 ```bash
 python3 -m tools.extract
 python3 train.py
 python3 -m tools.errors
-python3 -m tools.clip_assets
-python3 -m slacking.metric
 ```
+
+The CLIP files in `models/` are already built. `python3 -m tools.clip_assets` rebuilds them and also needs `open_clip`.
 
 ## runtime stuff
 
-* runs on CPU, made for Python 3.12 with `numpy` and `lightgbm`
-* needs `ffmpeg` and `curl` installed, and internet access to download the videos
+* runs on CPU, made for Python 3.12
+* prediction needs no internet
+* `tools.extract` needs `ffmpeg` and `curl` installed, and internet access to download the videos
 * on macOS, LightGBM also needs `libomp` (`brew install libomp`)
