@@ -48,6 +48,7 @@ def predict(rows, test_dir):
     embeddings = np.load(test_dir / "embeddings.npz")
     settings = json.loads((MODELS / "settings.json").read_text())
 
+    failed = rescored = 0
     ids = [row["id"] for row in rows]
     results = {}
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -66,9 +67,13 @@ def predict(rows, test_dir):
                     prob[moving] = np.mean(
                         [m.predict(full) for m in moving_models], axis=0
                     )
+                    rescored += 1
                 duration = float(row.get("duration") or len(table) / FPS)
                 segments = to_segments(prob, duration, **settings)
+            else:
+                failed += 1
             results[row["id"]] = segments
+    print(f"{failed}, failed, {rescored} rescored with CLIP, of {len(rows)} videos.")
     return results
 
 
