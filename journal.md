@@ -27,6 +27,7 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 | 21 | Hysteresis decoding | best setting reduces to the current rule | no |
 | 22 | Longer windows (±60 and ±120 s) | 0.6247 vs 0.6260, range -0.007 to +0.004 | no |
 | 23 | Trained on box-style 1 fps frames | 0.6212 vs 0.6206 on the same frames | yes, matches what gets scored |
+| 24 | 25% blend with an embedding-change model | 0.6240 vs 0.6212, range -0.002 to +0.008 | yes (small, not proven) |
 
 ## Notes
 - Fold scores after #19: 0.7405, 0.7274, 0.4580, 0.5935, 0.5587

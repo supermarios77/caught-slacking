@@ -5,7 +5,12 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from slacking.clip_features import clip_table, load_assets
+from slacking.clip_features import (
+    CHANGE_WEIGHT,
+    change_table,
+    clip_table,
+    load_assets,
+)
 from slacking.context import STILL_COL, add_context
 from tools.extract import CACHE
 from slacking.features import FPS
@@ -64,10 +69,17 @@ if __name__ == "__main__":
         ]
     )
     X_clip = np.hstack([X, clip])
+    X_change = np.vstack(
+        [
+            change_table(embeddings[v["id"]], len(t), assets)
+            for v, t in zip(videos, tables)
+        ]
+    )
     moving = X[:, STILL_COL] == 0
 
     # each row is predicted by models that never saw that person
     prob = np.zeros(len(X))
+    prob_change = np.zeros(len(X))
     MODELS.mkdir(exist_ok=True)
     for k in range(N_FOLDS):
         train, test = row_fold != k, row_fold == k
@@ -79,8 +91,14 @@ if __name__ == "__main__":
         model = lgb.train(PARAMS, lgb.Dataset(X_clip[train], y[train]), ROUNDS)
         prob[test] = model.predict(X_clip[test])
         model.save_model(str(MODELS / f"moving{k}.txt"))
+
+        train, test = row_fold != k, row_fold == k
+        model = lgb.train(PARAMS, lgb.Dataset(X_change[train], y[train]), ROUNDS)
+        prob_change[test] = model.predict(X_change[test])
+        model.save_model(str(MODELS / f"change{k}.txt"))
         print(f"fold {k} trained")
 
+    prob = (1 - CHANGE_WEIGHT) * prob + CHANGE_WEIGHT * prob_change
     ends = np.cumsum([len(t) for t in tables])
     per_video = np.split(prob, ends[:-1])
     actual = [v["segments"] for v in videos]

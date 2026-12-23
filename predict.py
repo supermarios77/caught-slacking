@@ -6,7 +6,12 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 
-from slacking.clip_features import clip_table, load_assets
+from slacking.clip_features import (
+    CHANGE_WEIGHT,
+    change_table,
+    clip_table,
+    load_assets,
+)
 from slacking.context import STILL_COL, add_context
 from slacking.features import FPS, box_features
 from slacking.segments import to_segments
@@ -33,6 +38,7 @@ def predict(rows, test_dir):
     """Return {video id: [[start, end], ...]} for rows from videos.csv."""
     frames_dir = test_dir / "frames"
     models, moving_models = load_models("fold*.txt"), load_models("moving*.txt")
+    change_models = load_models("change*.txt")
     assets = load_assets(MODELS)
     embeddings = np.load(test_dir / "embeddings.npz")
     settings = json.loads((MODELS / "settings.json").read_text())
@@ -57,6 +63,11 @@ def predict(rows, test_dir):
                         [m.predict(full) for m in moving_models], axis=0
                     )
                     rescored += 1
+                # Blend in the models that watch how the embeddings change.
+                if len(table) and row["id"] in embeddings.files:
+                    change = change_table(embeddings[row["id"]], len(table), assets)
+                    other = np.mean([m.predict(change) for m in change_models], axis=0)
+                    prob = (1 - CHANGE_WEIGHT) * prob + CHANGE_WEIGHT * other
                 duration = float(row.get("duration") or len(table) / FPS)
                 segments = to_segments(prob, duration, **settings)
             else:
