@@ -62,4 +62,5 @@ if __name__ == "__main__":
     test_segments()
     test_folds()
     test_features()
+    test_clip_table()
     print("all tests passed")
