@@ -43,6 +43,7 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 - Dec 19, ship #1: live 0.6769, CV 0.6202
 - Dec 22, ship #2: live 0.6735, CV 0.6260
 - Dec 23, ship #3: live 0.6827, CV 0.6212
+- Dec 24, ship #4: live 0.6798, CV 0.6240
 - The live board is 36 people and the paired-gain spread there is about 0.0135 give or take, so the drop is noise.
 
 ## Dec 13, Noisy Data vs. Me (Round 1)
