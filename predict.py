@@ -73,7 +73,7 @@ def predict(rows, test_dir):
             else:
                 failed += 1
             results[row["id"]] = segments
-    print(f"{failed}, failed, {rescored} rescored with CLIP, of {len(rows)} videos.")
+    print(f"{failed} failed, {rescored} rescored with CLIP, of {len(rows)} videos.")
     return results
 
 
