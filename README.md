@@ -53,6 +53,7 @@ training (needs `data/train.json` and `data/embeddings.npz`):
 ```bash
 python3 -m tools.extract
 python3 train.py
+python3 -m tools.network
 python3 -m tools.errors
 ```
 

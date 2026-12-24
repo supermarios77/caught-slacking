@@ -14,6 +14,7 @@ from slacking.clip_features import (
 )
 from slacking.context import STILL_COL, add_context
 from slacking.features import FPS, box_features
+from slacking.network import WEIGHT, load_network, network_prob
 from slacking.segments import to_segments
 
 HERE = Path(__file__).resolve().parent
@@ -39,6 +40,7 @@ def predict(rows, test_dir):
     frames_dir = test_dir / "frames"
     models, moving_models = load_models("fold*.txt"), load_models("moving*.txt")
     change_models = load_models("change*.txt")
+    network = load_network(MODELS / "net.pt")
     assets = load_assets(MODELS)
     embeddings = np.load(test_dir / "embeddings.npz")
     settings = json.loads((MODELS / "settings.json").read_text())
@@ -68,6 +70,9 @@ def predict(rows, test_dir):
                     change = change_table(embeddings[row["id"]], len(table), assets)
                     other = np.mean([m.predict(change) for m in change_models], axis=0)
                     prob = (1 - CHANGE_WEIGHT) * prob + CHANGE_WEIGHT * other
+                    # Then in the network that reads the whole timeline
+                    timeline = network_prob(network, table, embeddings[row["id"]])
+                    prob = (1 - WEIGHT) * prob + WEIGHT * timeline
                 duration = float(row.get("duration") or len(table) / FPS)
                 segments = to_segments(prob, duration, **settings)
             else:
