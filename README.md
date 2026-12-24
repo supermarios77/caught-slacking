@@ -48,7 +48,7 @@ python3 predict.py
 
 `predict.py` reads `test/videos.csv`, `test/embeddings.npz` and `test/frames`, and writes `predictions.csv`.
 
-training (needs `data/train.json` and `data/embeddings.npz`):
+training (needs `data/train.json` and `train/embeddings.npz`):
 
 ```bash
 python3 -m tools.extract
