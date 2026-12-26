@@ -1,0 +1,8 @@
+# Data
+/data
+
+# Python
+.python-version
+pyproject.toml
+.venv
+uv.lock
