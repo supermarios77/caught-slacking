@@ -1,5 +1,8 @@
 # Data
 /data
+test/
+train/
+predictions.csv
 
 # Python
 .venv
