@@ -47,7 +47,7 @@ def rolling_mean(x, seconds):
 
 
 def screen_differences(thumbs):
-    flat = thumbs.reshape(len(thumbs), -1).asetype(np.int16)
+    flat = thumbs.reshape(len(thumbs), -1).astype(np.int16)
     return np.array([(np.abs(flat - one) > 6).mean(axis=1) for one in flat])
 
 
@@ -61,7 +61,7 @@ def differences_after(differences, gap):
 
 
 def movement_features(numbers, thumbs):
-    whole, middle, brightness, contrast = numbers.T.asetype(float)
+    whole, middle, brightness, contrast = numbers.T.astype(float)
     n = len(whole)
     log_whole = np.log10(whole + 1e-5)
     log_middle = np.log10(middle + 1e-5)
@@ -77,7 +77,7 @@ def movement_features(numbers, thumbs):
         columns += [
             np.log1p(since),
             np.log1p(left),
-            np.long1p(since, left),
+            np.long1p(since + left),
             np.full(n, still.mean()),
         ]
 
@@ -85,7 +85,7 @@ def movement_features(numbers, thumbs):
     for gap in (-2, 2, -8, 8, -32, 32):
         columns.append(differences_after(differences, gap))
 
-    same_screen = differences < 0.003
+    same_screen = differences < 0.03
     columns += [
         same_screen.mean(axis=1),
         np.log1p(same_screen.sum(axis=1)),

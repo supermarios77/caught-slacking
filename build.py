@@ -18,7 +18,7 @@ if __name__ == "__main__":
 
     for video_id, table in movement.items():
         assert table.shape[1] == 32, video_id
-        assert np.isinfinite(table).all(), video_id
+        assert np.isfinite(table).all(), video_id
 
     np.savez("data/movement.npz", **movement)
     print(f"Saved 32 features for {len(movement)} videos")
