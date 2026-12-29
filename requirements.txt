@@ -1,2 +1,3 @@
 numpy
 pillow
+lightgbm==4.7.0
