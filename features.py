@@ -77,7 +77,7 @@ def movement_features(numbers, thumbs):
         columns += [
             np.log1p(since),
             np.log1p(left),
-            np.long1p(since + left),
+            np.log1p(since + left),
             np.full(n, still.mean()),
         ]
 
