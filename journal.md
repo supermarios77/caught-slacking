@@ -99,3 +99,43 @@ Stuff I learnt:
 - soft negatives got 0.6243 with a range of 0.000 to +0.009. parked, it leaks a little
 
 My computer hasn't been thrown across the floor. Yet.
+
+## Dec 26–29, Starting Over (`new-model` branch)
+
+Threw everything out and rebuilt from an empty folder. The point was to write code straight into VS Code instead of my usual Colab workflow so my hours actually count, so a lower score than my live ship is fine.
+
+| # | Change | CV F1 | Keep? |
+|---|---|---|---|
+| 1 | Freeze rule: under 0.3% of pixels change for 8+ s | 0.609 | yes, as the baseline |
+| 2 | 32 movement features + CLIP squeezed to 80 numbers, one BiGRU | 0.622 | yes |
+| 3 | Average of two BiGRUs | 0.625 | yes, this is the new model |
+
+Fold scores for #3: 0.576, 0.801, 0.467, 0.594, 0.596
+
+Side tests. These used a different split of people, where the two-BiGRU model gets 0.632 (0.631 with an earlier feature set), so don't compare them with the table above:
+
+| Idea | Result | Keep? |
+|---|---|---|
+| Average with my old model | 0.635 vs 0.631 | maybe, that's the next step |
+| Add a LightGBM to the average (idea from the public competenter repo) | 0.633 vs 0.632, range -0.003 to +0.008 | no |
+| Noise-tolerant training | 0.630 vs 0.631 | no |
+| Learn from unlabelled videos | 0.630 vs 0.631 | no |
+| Stretched training data | 0.629 vs 0.631 | no |
+| CLIP as one single score | 0.623 vs 0.631 | no |
+| No CLIP at all | 0.616 vs 0.631 | no, CLIP stays |
+| Mirage instead of CLIP, on 900 moving frames | AUC 0.716 vs 0.803 | no |
+
+Bugs that got me:
+
+- `start - end` instead of `end - start`
+- `Path("/data")` instead of `Path("data")`. It found no files and scored a perfect 0.000
+- `asetype`, `long1p` and `isinfinite`, none of which exist
+- `0.003` instead of `0.03` in the same-screen feature. The worst one, because nothing crashes, the feature is just wrong
+
+Stuff I learnt:
+
+- A one-line freeze rule gets 0.609 and the whole neural network gets 0.625. Freezes are still most of the game
+- Same model, different split of people: 0.632 or 0.625. Folds go from 0.47 to 0.80, so who's in the test matters more than any tweak I tried
+- Split by person, not by video, or the model gets marked on people it already knows
+
+Not shipped yet, so no live score.
