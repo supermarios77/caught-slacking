@@ -44,6 +44,7 @@ Keeping another one like hour-detective — this time I'm only writing when the 
 - Dec 22, ship #2: live 0.6735, CV 0.6260
 - Dec 23, ship #3: live 0.6827, CV 0.6212
 - Dec 24, ship #4: live 0.6798, CV 0.6240
+- Dec 29, ship #7: live 0.7186, CV 0.633 (best before it: 0.7154)
 - The live board is 36 people and the paired-gain spread there is about 0.0135 give or take, so the drop is noise.
 
 ## Dec 13, Noisy Data vs. Me (Round 1)
@@ -109,6 +110,7 @@ Threw everything out and rebuilt from an empty folder. The point was to write co
 | 1 | Freeze rule: under 0.3% of pixels change for 8+ s | 0.609 | yes, as the baseline |
 | 2 | 32 movement features + CLIP squeezed to 80 numbers, one BiGRU | 0.622 | yes |
 | 3 | Average of two BiGRUs | 0.625 | yes, this is the new model |
+| 4 | Half #3, half my old model (0.630 on its own) | 0.633 | yes, shipped |
 
 Fold scores for #3: 0.576, 0.801, 0.467, 0.594, 0.596
 
@@ -116,7 +118,7 @@ Side tests. These used a different split of people, where the two-BiGRU model ge
 
 | Idea | Result | Keep? |
 |---|---|---|
-| Average with my old model | 0.635 vs 0.631 | maybe, that's the next step |
+| Average with my old model | 0.635 vs 0.631 | yes, became #4 |
 | Add a LightGBM to the average (idea from the public competenter repo) | 0.633 vs 0.632, range -0.003 to +0.008 | no |
 | Noise-tolerant training | 0.630 vs 0.631 | no |
 | Learn from unlabelled videos | 0.630 vs 0.631 | no |
@@ -138,4 +140,13 @@ Stuff I learnt:
 - Same model, different split of people: 0.632 or 0.625. Folds go from 0.47 to 0.80, so who's in the test matters more than any tweak I tried
 - Split by person, not by video, or the model gets marked on people it already knows
 
-Not shipped yet, so no live score.
+### The mix
+
+The old model comes back. Each second's score is half new model, half old, with a cutoff of 0.30.
+
+- Beats the new model in all 5 folds, range +0.004 to +0.014
+- Against the old model the range is -0.006 to +0.013, so that gain isn't proven
+- Leak check: the old trees get 0.619 on people they never saw and 0.804 on people they trained on. That's why every score here only uses models that never saw the person
+- The old timeline network was trained on everyone, so it had to be retrained fold by fold to get a fair score
+
+Live score: 0.7186, up from 0.7154. 1st on the public board on Dec 29. The lead is 0.0017 and the board is only 30% of the videos, so it could still flip.
