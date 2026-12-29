@@ -2,8 +2,8 @@ import json
 
 import numpy as np
 
-from features import long_freezes
-from score import f1_score
+from pipeline.features import long_freezes
+from pipeline.score import f1_score
 
 STILL_BELOW = 0.003
 MIN_SECONDS = 8

@@ -2,7 +2,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from features import movement_features
+from pipeline.features import movement_features
 
 def build(job):
     video_id, numbers, thumbs = job

@@ -3,35 +3,60 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+import torch
 from PIL import Image
 
-from motion import video_changes
-from rules import predict_marks
+from pipeline.clip_features import PCA_FILE, compress
+from pipeline.features import find_freezes, movement_features
+from pipeline.network import SlackNet, predict_network
+from pipeline.screens import describe_video
 
 HERE = Path(__file__).parent
 TEST = HERE / "test"
+tools = {}
 
 
-def load_frame(path):
-    return np.asarray(Image.open(path).convert("L"), np.int16)
+def load_tools():
+    torch.set_num_threads(1)
+    saved = torch.load(HERE / "model/networks.pt", map_location="cpu")
+    mean, std = saved["mean"].numpy(), saved["std"].numpy()
+    trained = []
+    for weights in saved["networks"]:
+        net = SlackNet(len(mean))
+        net.load_state_dict(weights)
+        net.eval()
+        trained.append((net, mean, std))
+
+    tools["trained"] = trained
+    tools["cutoff"] = saved["cutoff"]
+    tools["pca"] = dict(np.load(HERE / PCA_FILE))
+    tools["embeddings"] = np.load(TEST / "embeddings.npz")
 
 
 def predict_video(row):
-    video_id = row["id"]
+    video_id, duration = row["id"], float(row["duration"])
     try:
         files = sorted((TEST / "frames" / video_id).glob("*.jpg"))
-        frames = [load_frame(path) for path in files]
-        marks = predict_marks(video_changes(frames), float(row["duration"]))
+        numbers, thumbs = describe_video(Image.open(path) for path in files)
+        movement = movement_features(numbers, thumbs)
+        clip = compress(tools["embeddings"][video_id], tools["pca"], len(movement))
+        table = np.concatenate([movement, clip], axis=1)
+
+        guess = np.mean([predict_network(t, table) for t in tools["trained"]], axis=0)
+        runs = find_freezes(guess > tools["cutoff"])
+        marks = [[s, min(e, duration)] for s, e in runs if s < duration]
     except Exception as error:
         print(f"Skipped {video_id}: {error!r}")
         marks = []
     return video_id, marks
 
+
 if __name__ == "__main__":
     with open(TEST / "videos.csv", newline="") as f:
         rows = list(csv.DictReader(f))
 
-    with ProcessPoolExecutor(8) as pool:
+    load_tools()  # stop here with an error if the model or embeddings are missing
+    with ProcessPoolExecutor(8, initializer=load_tools) as pool:
         results = list(pool.map(predict_video, rows))
 
     with open(HERE / "predictions.csv", "w", newline="") as f:
@@ -41,4 +66,4 @@ if __name__ == "__main__":
             for start, end in marks:
                 writer.writerow([video_id, start, end])
 
-    print(f"Wrote {sum(len(marks) for _, marks in results)} marks for {len(rows)} vidros")
+    print(f"Wrote {sum(len(marks) for _, marks in results)} marks for {len(rows)} videos")

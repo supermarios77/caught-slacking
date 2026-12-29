@@ -5,9 +5,9 @@ import numpy as np
 import torch
 from sklearn.model_selection import GroupKFold
 
-from features import find_freezes
-from network import predict_network, train_network
-from score import f1_score
+from pipeline.features import find_freezes
+from pipeline.network import predict_network, train_network
+from pipeline.score import f1_score
 
 SEEDS = [0, 1]
 CUTOFFS = np.arange(0.10, 0.70, 0.05)
